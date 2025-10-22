@@ -7,7 +7,14 @@ import { gql, useMutation } from '@apollo/client';
 
 const LOGIN_MUTATION = gql`
   mutation Login($email: String!, $password: String!) {
-    login(email: $email, password: $password)
+    login(email: $email, password: $password) {
+      token
+      user {
+        id
+        name
+        email
+      }
+    }
   }
 `;
 
@@ -32,11 +39,11 @@ export default function LoginPage() {
         }
       });
 
-      if (data.login) {
+      if (data.login.token) {
         // Save the token to localStorage
-        localStorage.setItem('auth_token', data.login);
+        localStorage.setItem('token', data.login.token);
         // Redirect to home page
-        router.push('/');
+        router.push('my-tickets');
       }
     } catch (error) {
       setError('Invalid email or password');
@@ -56,16 +63,12 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h1 className="text-center text-4xl font-bold bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 bg-clip-text text-transparent mb-6">
-          Eventify
-        </h1>
-        <h2 className="text-center text-2xl font-semibold text-gray-900">
-          Sign in to your account
-        </h2>
+        <h1 className="text-center text-3xl font-bold text-black mb-2">Evently</h1>
+        <h2 className="text-center text-lg font-medium text-gray-700">Sign in to manage your tickets and events</h2>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-4 shadow-xl rounded-xl sm:px-10">
+        <div className="bg-white py-8 px-6 shadow-lg rounded-2xl sm:px-10 border border-gray-100">
           <form className="space-y-6" onSubmit={handleSubmit}>
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700">
@@ -80,8 +83,8 @@ export default function LoginPage() {
                   required
                   value={formData.email}
                   onChange={handleChange}
-                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 
-                    focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+          className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 text-black
+            focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
               </div>
             </div>
@@ -99,8 +102,8 @@ export default function LoginPage() {
                   required
                   value={formData.password}
                   onChange={handleChange}
-                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 
-                    focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+          className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 text-black
+            focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
               </div>
             </div>
@@ -114,9 +117,7 @@ export default function LoginPage() {
             <div>
               <button
                 type="submit"
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium 
-                  text-white bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 hover:from-blue-600 hover:via-indigo-600 
-                  hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                className="w-full flex justify-center py-3 px-4 rounded-xl text-sm font-semibold text-white bg-black hover:brightness-95 focus:outline-none"
               >
                 Sign in
               </button>

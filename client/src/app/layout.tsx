@@ -32,10 +32,9 @@ export default function RootLayout({
       >
         <ApolloProviderClient>
           <Navbar />
-          <main className="flex-grow pt-16">
+          <main className="flex-grow">
             {children}
           </main>
-          <Footer />
         </ApolloProviderClient>
       </body>
     </html>

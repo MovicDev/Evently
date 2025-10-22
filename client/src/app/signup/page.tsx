@@ -5,19 +5,22 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { gql, useMutation } from '@apollo/client';
 
-const CREATE_USER = gql`
-  mutation CreateUser($input: CreateUserInput!) {
-    createUser(input: $input) {
-      id
-      name
-      email
+const SIGNUP = gql`
+  mutation Signup($name: String!, $email: String!, $password: String!) {
+    signup(name: $name, email: $email, password: $password) {
+      token
+      user {
+        id
+        name
+        email
+      }
     }
   }
 `;
 
 export default function SignupPage() {
   const router = useRouter();
-  const [createUser] = useMutation(CREATE_USER);
+  const [signup] = useMutation(SIGNUP);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -61,22 +64,53 @@ export default function SignupPage() {
     }
 
     try {
-      await createUser({
+      console.log('Attempting signup with:', {
+        name: formData.name,
+        email: formData.email,
+        passwordLength: formData.password.length
+      });
+
+      const { data } = await signup({
         variables: {
-          input: {
-            name: formData.name,
-            email: formData.email,
-            password: formData.password
-          }
+          name: formData.name,
+          email: formData.email,
+          password: formData.password
         }
       });
 
-      // Redirect to login page after successful signup
-      router.push('/login');
-    } catch (error) {
-      setErrors({
-        submit: 'An error occurred during signup. Please try again.'
+      console.log('Signup response:', data);
+
+      if (data?.signup?.token) {
+        localStorage.setItem('token', data.signup.token);
+        console.log('Token stored in localStorage');
+        router.push('/login');
+      } else {
+        console.error('No token received in signup response');
+        setErrors({
+          submit: 'Invalid response from server'
+        });
+      }
+    } catch (error: any) {
+      console.error('Signup error:', {
+        message: error.message,
+        networkError: error.networkError,
+        graphQLErrors: error.graphQLErrors,
       });
+
+      // Set more specific error message based on the error type
+      if (error.graphQLErrors?.length > 0) {
+        setErrors({
+          submit: error.graphQLErrors[0].message || 'GraphQL error occurred'
+        });
+      } else if (error.networkError) {
+        setErrors({
+          submit: 'Network error. Please check your connection and try again.'
+        });
+      } else {
+        setErrors({
+          submit: error.message || 'An error occurred during signup. Please try again.'
+        });
+      }
     }
   };
 
@@ -98,13 +132,12 @@ export default function SignupPage() {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <h2 className="text-center text-3xl font-bold tracking-tight text-gray-900">
-          Create your account
-        </h2>
+        <h2 className="text-center text-2xl font-bold text-black">Create your Evently account</h2>
+        <p className="text-center text-sm text-gray-600 mt-2">Join events, manage bookings, and connect with hosts.</p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-4 shadow-xl rounded-xl sm:px-10">
+        <div className="bg-white py-8 px-6 shadow-lg rounded-2xl sm:px-10 border border-gray-100">
           <form className="space-y-6" onSubmit={handleSubmit}>
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-gray-700">
@@ -119,7 +152,7 @@ export default function SignupPage() {
                   value={formData.name}
                   onChange={handleChange}
                   className={`appearance-none block w-full px-3 py-2 border rounded-md shadow-sm placeholder-gray-400 
-                    focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm
+            focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-black
                     ${errors.name ? 'border-red-300' : 'border-gray-300'}`}
                 />
                 {errors.name && (
@@ -142,7 +175,7 @@ export default function SignupPage() {
                   value={formData.email}
                   onChange={handleChange}
                   className={`appearance-none block w-full px-3 py-2 border rounded-md shadow-sm placeholder-gray-400 
-                    focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm
+            focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-black
                     ${errors.email ? 'border-red-300' : 'border-gray-300'}`}
                 />
                 {errors.email && (
@@ -165,7 +198,7 @@ export default function SignupPage() {
                   value={formData.password}
                   onChange={handleChange}
                   className={`appearance-none block w-full px-3 py-2 border rounded-md shadow-sm placeholder-gray-400 
-                    focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm
+            focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-black
                     ${errors.password ? 'border-red-300' : 'border-gray-300'}`}
                 />
                 {errors.password && (
@@ -188,7 +221,7 @@ export default function SignupPage() {
                   value={formData.confirmPassword}
                   onChange={handleChange}
                   className={`appearance-none block w-full px-3 py-2 border rounded-md shadow-sm placeholder-gray-400 
-                    focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm
+            focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-black
                     ${errors.confirmPassword ? 'border-red-300' : 'border-gray-300'}`}
                 />
                 {errors.confirmPassword && (
@@ -204,9 +237,9 @@ export default function SignupPage() {
             <div>
               <button
                 type="submit"
-                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 hover:from-blue-600 hover:via-indigo-600 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                className="w-full flex justify-center py-3 px-4 rounded-xl text-sm font-semibold text-white bg-black hover:brightness-95 focus:outline-none"
               >
-                Sign up
+                Create account
               </button>
             </div>
           </form>

@@ -57,12 +57,31 @@ module.exports = gql`
     email: String
   }
 
+  type Ticket {
+    id: ID!
+    event: Event!
+    user: User!
+    purchaseDate: Date!
+    status: String!
+    ticketNumber: String!
+    createdAt: Date
+    updatedAt: Date
+  }
+
+  type PurchaseResponse {
+    ticket: Ticket!
+    success: Boolean!
+    message: String
+  }
+
   type Query {
     me: User
     users: [User!]!
     events: [Event!]!
     event(id: ID!): Event
     attendees(eventId: ID!): [Attendee!]!
+    myTickets: [Ticket!]!
+    eventTickets(eventId: ID!): [Ticket!]!
   }
 
   type Mutation {
@@ -72,5 +91,8 @@ module.exports = gql`
     createEvent(input: CreateEventInput!): Event!
     registerForEvent(input: RegisterAttendeeInput!): Attendee!
     checkIn(attendeeId: ID!): Attendee!
+    
+    purchaseTicket(eventId: ID!): PurchaseResponse!
+    cancelTicket(ticketId: ID!): PurchaseResponse!
   }
 `;
